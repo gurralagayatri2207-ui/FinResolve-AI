@@ -8,11 +8,15 @@ import math
 import os
 import re
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 DATA=Path(__file__).resolve().parent.parent/"data"/"knowledge.json"
 def documents():
-    return json.loads(DATA.read_text())
+    base=json.loads(DATA.read_text())
+    extra=DATA.with_name("cfpb_cases.json")
+    if extra.exists(): base.extend(json.loads(extra.read_text()))
+    return base
 def tokens(text):
     return re.findall(r"[a-z0-9]+",text.lower())
 def embed(text, size=256):
@@ -68,6 +72,16 @@ def qdrant_rank(client,query):
     hits=[p for col in ("policy","cases") for p in client.query_points("finai_"+col,query=embed(query),limit=5).points if p.payload]
     return [p.payload["id"] for p in sorted(hits,key=lambda p:-p.score)]
 
+@lru_cache(maxsize=1)
+def ranker():
+    from flashrank import Ranker
+    return Ranker(model_name="ms-marco-TinyBERT-L-2-v2",cache_dir=os.getenv("FLASHRANK_CACHE","/tmp/fin-flashrank"),max_length=256)
+
+def neural_rerank(query,docs):
+    from flashrank import RerankRequest
+    ranked=ranker().rerank(RerankRequest(query=query,passages=[{"id":d["id"],"text":d["title"]+" "+d["text"]} for d in docs]))
+    return [row["id"] for row in ranked]
+
 def retrieve(query, policy_id, limit=4, client=None):
     docs=documents()
     trusted={d["id"]:d for d in docs}
@@ -84,9 +98,15 @@ def retrieve(query, policy_id, limit=4, client=None):
         except Exception:
             mode="offline_hybrid_fallback"
     ranked=fuse(lexical,vectors)
+    if os.getenv("FLASHRANK_ENABLED","0")=="1":
+        try:
+            ranked=neural_rerank(query,[trusted[k] for k in ranked[:20] if k in trusted])
+            mode+="+flashrank"
+        except Exception:
+            mode+="+rerank_fallback"
     # Explicit policy-ID lookup is separate from contextual retrieval.
     policy=trusted.get(policy_id)
-    selected=([policy] if policy else [])+[trusted[k] for k in ranked if k!=policy_id and k in trusted][:max(0,limit-1)]
+    selected=([policy] if policy else [])+[trusted[k] for k in ranked if k!=policy_id and k in trusted][:max(0,limit-(1 if policy else 0))]
     return selected,mode
 
 if __name__=="__main__":

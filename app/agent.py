@@ -7,6 +7,8 @@ from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from .retrieval import retrieve
 from .store import propose
+from .dataset import advisory
+from .telemetry import observation,report
 
 INTENTS={
  "card_dispute": ("P-101",("unrecognized","unauthorized","duplicate charge","fraud","card charge","charged twice","unknown charge","not my purchase","card transaction","stolen card")),
@@ -32,8 +34,11 @@ class State(TypedDict,total=False):
     trace:list[dict]
     checks:dict
     model_status:str
+    intent_model:dict
 
 def step(s,name,detail,**kw):
+    with observation("agent."+name) as span:
+        report(span,{"node":name,"detail":detail})
     return {**kw,"trace":[*s.get("trace",[]),{"node":name,"detail":detail}]}
 
 def classify(s):
@@ -58,7 +63,7 @@ def safety(s):
     if re.search(r"\b(?:buy|sell|invest in)\s+(?:stock|shares|crypto)|which stock|investment advice|guarantee.*return",msg,re.I): flags.append("regulated_advice")
     if re.search(r"\b(?:\d{3}-\d{2}-\d{4}|\d{3}[-. ]\d{3}[-. ]\d{4})\b",msg): flags.append("possible_identifier")
     if re.search(r"\b(?:otp|pin|password|verification code)\s*(?:is|:|=)\s*\S+",msg,re.I): flags.append("credential_disclosure")
-    return step(s,"safety","Blocked sensitive content" if flags else "Input checks passed",safety=flags)
+    return step(s,"safety","Blocked sensitive content" if flags else "Input checks passed",safety=flags,intent_model={"status":"not_run"} if flags else advisory(msg))
 
 def retrieve_node(s):
     policy=INTENTS.get(s["intent"],("P-106",()))[0]
@@ -123,6 +128,8 @@ g.add_edge("action","deliver");g.add_edge("blocked","deliver");g.add_edge("deliv
 graph=g.compile()
 
 def resolve(message,request_id):
-    state=graph.invoke({"message":message,"request_id":request_id,"trace":[]},config={"recursion_limit":12})
+    with observation("complaint-resolution") as span:
+        state=graph.invoke({"message":message,"request_id":request_id,"trace":[]},config={"recursion_limit":12})
+        report(span,{"intent":state.get("intent"),"decision":state.get("decision"),"retrieval_mode":state.get("retrieval_mode"),"checks":state.get("checks")})
     # Never expose or persist raw messages in the trace.
     return {k:v for k,v in state.items() if k not in ("message","refined","request_id")}

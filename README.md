@@ -52,12 +52,13 @@ npm run dev
 ```
 
 Windows: activate using `.venv\Scripts\activate`. Open http://localhost:5173. API documentation: http://localhost:8000/docs.
-Offline mode requires no API key and uses the bundled fictional knowledge corpus.
+Offline mode requires no API key and uses fictional authorization policies plus non-identifying real aggregate CFPB context. Enable FlashRank with FLASHRANK_ENABLED=1. The model is downloaded once on first use (or preloaded in Docker).
 
 ### Docker / Qdrant
 
 ```bash
 cp .env.example .env
+# Set POSTGRES_PASSWORD to a URL-safe random secret, and optionally REVIEWER_TOKEN.
 docker compose up --build -d
 docker compose exec api python -m app.retrieval
 ```
@@ -95,7 +96,9 @@ Open the Reviewer queue tab, enter the server-side reviewer token, and approve o
 
 ## Data and evaluation
 
-Bundled dataset: seven original policy fixtures and three original synthetic cases. No production banking policy or consumer data is included. Possible future datasets: CFPB Consumer Complaint Database, BANKING77, SEC EDGAR and FinanceBench. These are **not ingested** and dataset sizes are not claimed. Real-world data requires source licensing review, redaction, dataset versioning and evaluation.
+**Version 2 — real datasets and enhanced RAG.** The following supersedes the initial prototype scope.
+
+Versioned corpus: seven fictional authorization policies, three synthetic examples, eight aggregated CFPB context documents derived from 100 public sample records, and a BANKING77 advisory intent model trained on 10,003 examples and tested on 3,080 separate examples. The original 77 labels are mapped to six categories. No raw consumer narratives, complaint IDs, company names, ZIP codes or personal information are committed. See [data provenance](docs/data.md).
 
 ```bash
 python -m pytest tests -q
@@ -103,7 +106,7 @@ python -m app.evaluate
 cd frontend && npm run build
 ```
 
-Local verification: **23 tests passed**, including embedded Qdrant integration, and the React production build succeeded. The 27 authored synthetic regression cases achieved 27/27 correct routing decisions, correct intent for all 21 labeled cases, correct citation binding for all 21 non-blocked cases and 6/6 safety blocks. These results are not evidence of real-world generalization.
+Version 2 local verification: **29 tests passed**, including embedded Qdrant integration, and the React production build succeeded. The 27 authored synthetic regression cases achieved 27/27 correct routing decisions, correct intent for all 21 labeled cases, correct citation binding for all 21 non-blocked cases and 6/6 safety blocks. These results are not evidence of real-world generalization.
 
 Tests cover six recognized intents, ambiguous queries, PII-like input, prompt injection, financial-advice requests, source tampering, request replay, reviewer authorization and approval state transitions.
 
@@ -120,8 +123,17 @@ docker-compose.yml  Qdrant + application with persistent volumes
 
 ## Production-readiness boundary
 
-This is a functional portfolio prototype, not a regulated banking production product. A real deployment would require identity and role management, tenant isolation, redaction with measured recall, approved policy sources, real connectors with transactional reconciliation, encryption, audit retention, threat modeling, load testing and legal/compliance review. FlashRank, neural semantic embeddings, Langfuse, RAGAS, PostgreSQL/Redis, live omnichannel connectors and real CFPB ingestion are future work, not implemented claims. External model and container paths require environment-specific validation.
+This is a functional portfolio prototype, not a regulated banking production product. A real deployment would require identity and role management, tenant isolation, redaction with measured recall, approved policy sources, real connectors with transactional reconciliation, encryption, audit retention, threat modeling, load testing and legal/compliance review. FlashRank neural reranking is integrated and tested; Langfuse is opt-in and requires a configured project; RAGAS runs genuine ID-based evaluation without paid LLM calls; PostgreSQL/Redis Compose services and adapters are provided (external service paths not yet live-tested). Learned semantic embeddings, live omnichannel connectors, and full CFPB ingestion remain future work. External model and container paths require environment-specific validation.
 
 ## Design notes
 
 See [architecture and threat model](docs/design.md) and [evaluation](docs/evaluation.md). GitHub Actions runs backend tests, the regression benchmark and frontend compilation.
+
+## V2 evidence and observability
+
+- BANKING77 held-out accuracy **78.93%**, macro F1 **0.7123** (advisory only).
+- RAGAS blind top-4 on 60 held-out queries: hybrid recall 0.6333, FlashRank recall 0.7167; MRR 0.3833 to 0.5444. Canonical policy pinning is disabled for this benchmark.
+- Set LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_BASE_URL to enable sanitized traces. No complaint text, IDs, credentials or raw context are exported. A live Langfuse dashboard needs credentials; no external provider calls were claimed.
+- Optional DATABASE_URL and REDIS_URL support shared storage and rate limiting. Local SQLite is transactional and suitable for a single-instance demonstration.
+- Run python -m app.ragas_eval for a keyless RAGAS fixture evaluation. For reproducible held-out tests see docs/data.md.
+- Railway config uses a Docker build, dynamic PORT and storage /ready check. Public hosting is a portfolio demo, not live financial operations.

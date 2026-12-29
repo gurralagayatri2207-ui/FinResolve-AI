@@ -12,3 +12,6 @@ The benchmark checks 27 hand-authored synthetic regression cases:
 - Local offline p95: 17.99 ms in one measured run; excludes browser/network/external providers.
 
 These cases were designed alongside the rules, so the benchmark measures regression behavior, not real-world accuracy. No clinical, legal, regulatory, financial suitability or production compliance claim is made.
+
+## Version 2
+29 local tests passed including actual FlashRank model integration, in-memory Qdrant, public-data provenance, privacy-preserving CFPB aggregation and security middleware. BANKING77 and RAGAS results are documented in data manifests and docs/data.md. Langfuse credentials and live PostgreSQL/Redis services are required for remote integration verification; do not report them as verified without a live test.

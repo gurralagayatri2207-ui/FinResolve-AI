@@ -1,0 +1,74 @@
+[
+  {
+    "id": "C-306",
+    "collection": "cases",
+    "title": "CFPB sample: Credit card / Fees or interest",
+    "text": "In the sampled public CFPB records, 7 complaints in this product and issue category had the company response category 'Closed with explanation'. These are historical reports, not bank policy or an entitlement.",
+    "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "count": 7,
+    "kind": "aggregate"
+  },
+  {
+    "id": "C-307",
+    "collection": "cases",
+    "title": "CFPB sample: Credit card / Fees or interest",
+    "text": "In the sampled public CFPB records, 6 complaints in this product and issue category had the company response category 'Untimely response'. These are historical reports, not bank policy or an entitlement.",
+    "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "count": 6,
+    "kind": "aggregate"
+  },
+  {
+    "id": "C-318",
+    "collection": "cases",
+    "title": "CFPB sample: Credit reporting or other personal consumer reports / Incorrect information on your report",
+    "text": "In the sampled public CFPB records, 19 complaints in this product and issue category had the company response category 'Closed with explanation'. These are historical reports, not bank policy or an entitlement.",
+    "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "count": 19,
+    "kind": "aggregate"
+  },
+  {
+    "id": "C-319",
+    "collection": "cases",
+    "title": "CFPB sample: Credit reporting or other personal consumer reports / Incorrect information on your report",
+    "text": "In the sampled public CFPB records, 3 complaints in this product and issue category had the company response category 'Closed with non-monetary relief'. These are historical reports, not bank policy or an entitlement.",
+    "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "count": 3,
+    "kind": "aggregate"
+  },
+  {
+    "id": "C-323",
+    "collection": "cases",
+    "title": "CFPB sample: Debt collection / Attempts to collect debt not owed",
+    "text": "In the sampled public CFPB records, 7 complaints in this product and issue category had the company response category 'Closed with explanation'. These are historical reports, not bank policy or an entitlement.",
+    "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "count": 7,
+    "kind": "aggregate"
+  },
+  {
+    "id": "C-326",
+    "collection": "cases",
+    "title": "CFPB sample: Debt collection / False statements or representation",
+    "text": "In the sampled public CFPB records, 3 complaints in this product and issue category had the company response category 'Closed with explanation'. These are historical reports, not bank policy or an entitlement.",
+    "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "count": 3,
+    "kind": "aggregate"
+  },
+  {
+    "id": "C-338",
+    "collection": "cases",
+    "title": "CFPB sample: Student loan / Dealing with your lender or servicer",
+    "text": "In the sampled public CFPB records, 6 complaints in this product and issue category had the company response category 'Closed with explanation'. These are historical reports, not bank policy or an entitlement.",
+    "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "count": 6,
+    "kind": "aggregate"
+  },
+  {
+    "id": "C-342",
+    "collection": "cases",
+    "title": "CFPB sample: Student loan / Struggling to repay your loan",
+    "text": "In the sampled public CFPB records, 3 complaints in this product and issue category had the company response category 'Closed with explanation'. These are historical reports, not bank policy or an entitlement.",
+    "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "count": 3,
+    "kind": "aggregate"
+  }
+]

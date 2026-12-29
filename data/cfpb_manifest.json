@@ -1,0 +1,14 @@
+{
+  "source": "https://huggingface.co/datasets/Bob-68/cfpb-consumer-complaints",
+  "original_source": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+  "rows_processed": 100,
+  "aggregate_documents": 8,
+  "minimum_group_size": 3,
+  "input_sha256": "ad5eaaf1cd0373ec91ecb7c6d5b74bd98e39804eddbf79ae5859790b670cbe3b",
+  "retained_fields": [
+    "product",
+    "issue",
+    "company_response_to_consumer"
+  ],
+  "limitation": "Bounded convenience sample, not representative. No raw narratives, company names, IDs, ZIP codes or dates retained."
+}

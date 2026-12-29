@@ -11,8 +11,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -e '.[dev]'
+      - run: python -c 'from app.retrieval import ranker; ranker()'
       - run: python -m pytest tests -q
       - run: python -m app.evaluate
+      - run: FLASHRANK_ENABLED=1 python -m app.ragas_eval
   frontend:
     runs-on: ubuntu-latest
     defaults:

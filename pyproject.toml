@@ -1,11 +1,11 @@
 [project]
 name = "fin-ai-agent"
-version = "1.0.0"
+version = "2.0.0"
 description = "Evidence-grounded banking complaint resolution with human approval"
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.115,<1","uvicorn>=0.34,<1","langgraph>=1,<2","httpx>=0.28,<1","qdrant-client>=1.13,<2"]
+dependencies = ["fastapi>=0.115,<1","uvicorn>=0.34,<1","langgraph>=1,<2","httpx>=0.28,<1","qdrant-client>=1.13,<2","flashrank==0.2.10","tokenizers>=0.21,<0.23","langfuse>=5,<6","psycopg[binary]>=3.2,<4","redis>=5,<7"]
 [project.optional-dependencies]
-dev = ["pytest>=8,<10"]
+dev = ["pytest>=8,<10","ragas==0.4.4","pyarrow>=15,<25"]
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"

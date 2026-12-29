@@ -1,0 +1,12 @@
+{
+  "metric": "RAGAS ID-based context precision and recall plus MRR",
+  "cases": 60,
+  "source": "BANKING77 held-out mapped test sample",
+  "precision_at_4": 0.1583,
+  "recall_at_4": 0.6333,
+  "mrr": 0.3833,
+  "mode": {
+    "offline_hybrid": 60
+  },
+  "limit": "One mapped fictional policy is the reference per query; no LLM judge or policy correctness claim."
+}

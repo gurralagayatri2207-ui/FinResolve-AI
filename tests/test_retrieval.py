@@ -15,8 +15,8 @@ def test_vector_norm():
 
 def test_fixture_ids():
     docs=documents()
-    assert len(docs)==10
-    assert len({d["id"] for d in docs})==10
+    assert len(docs)>=10
+    assert len({d["id"] for d in docs})==len(docs)
 
 def test_fusion():
     from app.retrieval import fuse
